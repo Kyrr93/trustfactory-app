@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: trustfactory_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: trustfactory
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: secret
+      MYSQL_USER: laravel
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - trustfactory
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: trustfactory_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+    networks:
+      - trustfactory
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  trustfactory:
+    driver: bridge
